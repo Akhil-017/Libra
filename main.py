@@ -1,9 +1,21 @@
+from fastapi.responses import FileResponse
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from database import get_connection, create_tables, insert_books
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+@app.get("/")
+def home():
+    return FileResponse("index.html")
+
+@app.get("/style.css")
+def stylesheet():
+    return FileResponse("style.css")
+
+@app.get("/script.js")
+def javascript():
+    return FileResponse("script.js")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
