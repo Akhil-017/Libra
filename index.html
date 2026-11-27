@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Libra | Library Admin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">L</div>
+            <div>
+                <strong>LIBRA</strong>
+                <small>Library Admin</small>
+            </div>
+        </div>
+
+        <nav>
+            <button class="nav-item active" data-section="dashboard">
+                <span>▦</span> Dashboard
+            </button>
+            <button class="nav-item" data-section="books">
+                <span>▤</span> Books
+            </button>
+            <button class="nav-item" data-section="loans">
+                <span>↗</span> Loans
+            </button>
+            <button class="nav-item" data-section="overdue">
+                <span>◷</span> Overdue
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="connection-card">
+                <span class="status-dot"></span>
+                <div>
+                    <small>API connection</small>
+                    <strong id="api-status">Checking…</strong>
+                </div>
+            </div>
+
+            <button class="sidebar-bottom-btn" id="settings-btn">
+                <span>⚙</span> Settings
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">LIBRARY MANAGEMENT</p>
+                <h1 id="page-title">Dashboard</h1>
+                <p id="page-subtitle">Your library overview at a glance.</p>
+            </div>
+
+            <button class="btn btn-primary" id="open-add-book">
+                ＋ Add book
+            </button>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="section active" id="dashboard-section">
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span>Total books</span>
+                    <strong id="total-books">—</strong>
+                    <small>Catalogued titles</small>
+                </article>
+
+                <article class="stat-card">
+                    <span>Available copies</span>
+                    <strong id="available-books">—</strong>
+                    <small>Ready to borrow</small>
+                </article>
+
+                <article class="stat-card">
+                    <span>Active loans</span>
+                    <strong id="active-loans">—</strong>
+                    <small>Currently borrowed</small>
+                </article>
+
+                <article class="stat-card danger-stat">
+                    <span>Overdue loans</span>
+                    <strong id="overdue-count">—</strong>
+                    <small>Needs attention</small>
+                </article>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Recent books</h2>
+                        <p>Catalog overview</p>
+                    </div>
+
+                    <button class="btn btn-ghost" data-goto="books">
+                        View all →
+                    </button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Copies</th>
+                                <th>Availability</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-books-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOOKS -->
+        <section class="section" id="books-section">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Book catalogue</h2>
+                        <p>Manage your library collection</p>
+                    </div>
+
+                    <div class="toolbar">
+                        <input id="book-search" placeholder="Search books…">
+
+                        <select id="bookSort">
+                            <option value="asc">ID ascending</option>
+                            <option value="desc">ID descending</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Total copies</th>
+                                <th>Available</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="books-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOANS -->
+        <section class="section" id="loans-section">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Loan records</h2>
+                        <p>Borrowing and return history</p>
+                    </div>
+
+                    <div class="toolbar">
+                        <input id="loan-search" placeholder="Search loans…">
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Book</th>
+                                <th>Borrower</th>
+                                <th>Borrowed day</th>
+                                <th>Due day</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loans-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- OVERDUE -->
+        <section class="section" id="overdue-section">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Overdue loans</h2>
+                        <p>Loans past their due date</p>
+                    </div>
+
+                    <div class="toolbar">
+                        <label for="current-day">Current day</label>
+                        <input id="current-day" type="number" value="0" min="0">
+
+                        <button class="btn btn-ghost" id="refresh-overdue">
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Book</th>
+                                <th>Borrower</th>
+                                <th>Due day</th>
+                                <th>Days overdue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overdue-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- ADD BOOK MODAL -->
+<div class="modal-backdrop" id="add-book-modal">
+    <div class="modal">
+        <button class="close-modal" data-close="add-book-modal">×</button>
+
+        <h2>Add a book</h2>
+        <p>Add a title to your library catalogue.</p>
+
+        <form id="add-book-form">
+            <label>
+                Book ID
+                <input id="new-book-id" required placeholder="B5">
+            </label>
+
+            <label>
+                Book title
+                <input id="new-book-title" required placeholder="Book title">
+            </label>
+
+            <label>
+                Copies
+                <input id="new-book-copies" type="number" min="1" value="1" required>
+            </label>
+
+            <button class="btn btn-primary full-width" type="submit">
+                Add book
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- BORROW MODAL -->
+<div class="modal-backdrop" id="borrow-modal">
+    <div class="modal">
+        <button class="close-modal" data-close="borrow-modal">×</button>
+
+        <h2>Borrow a book</h2>
+        <p>Record a new loan.</p>
+
+        <form id="borrow-form">
+            <label>
+                Book ID
+                <input id="borrow-book-id" required>
+            </label>
+
+            <label>
+                Borrower name
+                <input id="borrower-name" required>
+            </label>
+
+            <label>
+                Checkout day
+                <input id="checkout-day" type="number" min="0" value="100" required>
+            </label>
+
+            <button class="btn btn-primary full-width" type="submit">
+                Create loan
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-backdrop" id="settings-modal">
+    <div class="modal settings-modal">
+        <button class="close-modal" data-close="settings-modal">×</button>
+
+        <h2>Settings</h2>
+        <p>Customize your Libra workspace.</p>
+
+        <div class="settings-content">
+
+            <div class="settings-item settings-control">
+                <div>
+                    <strong>Theme</strong>
+                    <small>Choose your workspace appearance</small>
+                </div>
+
+                <select id="theme-setting">
+                    <option value="light">Paper & Ink</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </div>
+
+            <div class="settings-item settings-control">
+                <div>
+                    <strong>Accent colour</strong>
+                    <small>Change application highlight colour</small>
+                </div>
+
+                <select id="accent-setting">
+                    <option value="terracotta">Terracotta</option>
+                    <option value="blue">Blue</option>
+                    <option value="green">Green</option>
+                    <option value="violet">Violet</option>
+                </select>
+            </div>
+
+            <div class="settings-item settings-control">
+                <div>
+                    <strong>Font size</strong>
+                    <small>Adjust application text</small>
+                </div>
+
+                <select id="font-setting">
+                    <option value="normal">Normal</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+
+            <div class="settings-item settings-control">
+                <div>
+                    <strong>Animations</strong>
+                    <small>Enable interface transitions</small>
+                </div>
+
+                <label class="switch">
+                    <input type="checkbox" id="animation-setting" checked>
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <div class="settings-item settings-control">
+                <div>
+                    <strong>Refresh data</strong>
+                    <small>Reload books, loans and overdue records</small>
+                </div>
+
+                <button class="btn btn-primary" id="settings-refresh">
+                    Refresh
+                </button>
+            </div>
+
+            <button class="btn btn-danger full-width" id="reset-settings">
+                Reset preferences
+            </button>
+
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
