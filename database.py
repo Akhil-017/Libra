@@ -1,11 +1,19 @@
-import sqlite3
+import os
+import psycopg
+from psycopg.rows import dict_row
 
-DB_NAME = "library.db"
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 def get_connection():
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    return conn
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL environment variable is missing")
+
+    url = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+    return psycopg.connect(
+        url,
+        row_factory=dict_row
+    )
 
 
 def create_tables():
@@ -46,10 +54,12 @@ def insert_books():
         ("B3", "Data Stories", 3)
     ]
 
-    cursor.executemany("""
-        INSERT OR IGNORE INTO books (id, title, copies)
-        VALUES (?, ?, ?)
-    """, books)
+    for book in books:
+        cursor.execute("""
+            INSERT INTO books (id, title, copies)
+            VALUES (%s, %s, %s)
+            ON CONFLICT (id) DO NOTHING
+        """, book)
 
     conn.commit()
     conn.close()
